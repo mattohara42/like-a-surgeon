@@ -10,6 +10,9 @@
 //   back       the Back button steps back card by card and is off on the
 //              first card
 //   random     Random opens a different card
+//   six        the bar's Six Degrees button opens a game, a hop redraws it
+//              in place, "Show me a route" lists one, following it wins,
+//              Back leaves the game, and an artist card starts one (A347)
 //   addresses  a card's address opens that card; a bad one falls back
 //   switch     a laptop-width screen gets the map; ?view= overrides both
 //   every      every record and every connection opens as a card with no
@@ -24,6 +27,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CONFIG } from '../config.js';
+import { COPY } from '../reading/copy.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8792;
@@ -130,7 +134,62 @@ async function run(browser, label, base) {
   const random = await clickAndWait('.cards-random');
   if (random === first || !random.startsWith('#/')) fail(`Random gave ${random}`);
 
+  // six: Six Degrees of Weird Al (A347)
+  const SIX = '#/six/game';
+  const hopText = () => page.evaluate(() => document.querySelector('.six-count')?.textContent ?? '');
+  const sixBefore = await shown();
+  await page.tap('.cards-six');
+  await waitShown(SIX);
+  if (await sideways()) fail('the game card scrolls sideways');
+  if (!(await page.evaluate(() => document.querySelector('.cards-six').disabled))) fail('the Six Degrees button is on during its own card');
+  if (!/ 0 \//.test(await hopText())) fail(`a new game shows ${await hopText()}`);
+  // Following the revealed route, one hop at a time, wins. Each hop
+  // redraws the game card in place.
+  for (let i = 0; i < 12; i += 1) {
+    if (!(await page.evaluate(() => document.querySelector('.six-choice')))) break;
+    await page.evaluate(() => {
+      [...document.querySelectorAll('.six .thread-again')].find((b) => /route/i.test(b.textContent))?.click();
+    });
+    const next = await page
+      .waitForFunction(() => document.querySelector('.six-reveal .six-route li .link-name')?.textContent, null, { timeout: 8000 })
+      .then((handle) => handle.jsonValue())
+      .then((step) => step.split(' → ')[1] ?? null)
+      .catch(() => null);
+    if (!next) {
+      fail('"Show me a route" listed nothing');
+      break;
+    }
+    const tapped = await page.evaluate((name) => {
+      const b = [...document.querySelectorAll('.six-choice')].find((c) => c.querySelector('.door-title')?.textContent === name);
+      b?.click();
+      return Boolean(b);
+    }, next);
+    if (!tapped) {
+      fail(`the route's next stop ${next} is not a choice`);
+      break;
+    }
+    await page.waitForFunction((n) => new RegExp(` ${n} /| reached`).test(document.querySelector('.six')?.textContent ?? ''), i + 1, { timeout: 8000 })
+      .catch(() => fail(`hop ${i + 1} did not redraw the game`));
+    if ((await shown()) !== SIX) fail(`a hop left the game card (${await shown()})`);
+  }
+  if (!(await page.evaluate(() => document.querySelector('.six h2')?.textContent ?? '')).includes(COPY.sixDegrees.won)) {
+    fail('following the route did not win');
+  }
+  if (await sideways()) fail('the finished game scrolls sideways');
+  await page.tap('.cards-bar .cards-button');
+  await waitShown(sixBefore);
+  await page.goto(`${base}#/artist/kraftwerk`);
+  await waitShown('#/artist/kraftwerk');
+  await page.tap('.cards .follow-producer');
+  await waitShown(SIX);
+  if (!(await page.evaluate(() => document.querySelector('.six h2')?.textContent ?? '')).startsWith('Kraftwerk')) {
+    fail('an artist card did not start a game from that artist');
+  }
+
   // addresses
+  await page.goto(`${base}${SIX}`);
+  await waitShown(SIX);
+  if (!(await page.evaluate(() => document.querySelector('.six-choice')))) fail('#/six/game opened with no game');
   const known = '#/edge/e-kraftwerk-planetrock';
   await page.goto(`${base}${known}`);
   await waitShown(known);
