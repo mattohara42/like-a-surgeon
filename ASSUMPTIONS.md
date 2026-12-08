@@ -4791,9 +4791,8 @@ small and worth having in front of Matt alongside everything else here.
   - **Where a game starts.** A Six Degrees button in the bottom bar,
     beside Back and Random, plus the map's "Six Degrees of Weird Al from
     here" button on every artist card. The bar button returns to a game
-    in progress or starts a random one, so Cards needs no chip. Put to
-    Matt as a choice on 2026-12-08 with this as the recommendation and
-    built while waiting; reverse it if he picks otherwise.
+    in progress or starts a random one, so Cards needs no chip. Matt
+    chose this from three options on 2026-12-08.
   - **"Show me a route" with no map** lists one shortest route and lights
     nothing. Each step in the list opens its connection or record card.
   - **The gate.** Logged as Q44, with a line in the Cards gate text.
