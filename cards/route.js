@@ -34,6 +34,8 @@ export function parseRoute(hash) {
     return null;
   }
   if (match[1] === 'edge') return { kind: 'edge', id };
+  // The Six Degrees game page (A347). Its only id is 'game'.
+  if (match[1] === 'six') return id === 'game' ? { kind: 'six', id } : null;
   if (NODE_KINDS.has(match[1])) return { kind: 'node', id };
   return null;
 }
@@ -41,6 +43,7 @@ export function parseRoute(hash) {
 // The address for a target. A node's address names its kind, so the link
 // reads as what it is.
 export function routeFor(target, nodesById) {
+  if (target.kind === 'six') return '#/six/game';
   const word = target.kind === 'edge' ? 'edge' : nodesById.get(target.id)?.kind ?? 'artist';
   return `#/${word}/${encodeURIComponent(target.id)}`;
 }

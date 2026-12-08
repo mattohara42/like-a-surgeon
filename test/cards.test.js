@@ -61,3 +61,9 @@ test('card addresses read and write', () => {
   const round = routeFor({ kind: 'node', id: 'a' }, nodesById);
   assert.deepStrictEqual(parseRoute(round), { kind: 'node', id: 'a' });
 });
+
+test('the Six Degrees card has one address', () => {
+  assert.strictEqual(routeFor({ kind: 'six', id: 'game' }, nodesById), '#/six/game');
+  assert.deepStrictEqual(parseRoute('#/six/game'), { kind: 'six', id: 'game' });
+  assert.strictEqual(parseRoute('#/six/kraftwerk'), null);
+});
