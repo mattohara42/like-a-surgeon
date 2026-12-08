@@ -4782,3 +4782,30 @@ small and worth having in front of Matt alongside everything else here.
     hover or sweep, and a click still lights the node's edges.
   - Hover now carries no information a click does not, which also suits
     the touch wall-panel build, where there is no hover.
+
+- **A346. The M5 gate notes, checked against the build at PR #154.** The
+  setup card asked for the notes to be checked and a ready-to-run checklist
+  for Matt. I walked all six threads at 1280x800 in Chromium with
+  Playwright on a fresh profile, with no console errors, and rewrote
+  `docs/m5-gate-notes.md` where it no longer matched.
+  - **Removed:** the Lens row (gone since A343) and "no lens chosen" in the
+    set-up. The lens content now lives in an edge's "Part of the story of"
+    lines, which the notes mention without steering the reader there.
+  - **Corrected:** the demo column now gives stop numbers. Breaks has the
+    Amen demo on stops 4 and 5, not one stop, and The Delay Line's demo is
+    on stop 1 (King Tubby's panel picks up the tape-echo demo from his
+    Roland Space Echo edge). Trains stop 1 shows "A demo for this is being
+    built.", not a melody demo marked as planned.
+  - **Added:** what the welcome card holds above and below the threads
+    (three doors, Six Degrees, mission, golden threads), because a reader
+    told to "pick a thread" may open the door named "The machine nobody
+    wanted", which opens a machine panel, not the thread. Also added: where
+    the ↩ chip sits and what its × does, the Finish button and arrow keys,
+    a passing idea for all six threads (paraphrased from each thread's
+    intro and outro, not quoted), and a run sheet as a checklist.
+  - **Safari and Firefox** go on the run sheet as a five-minute check after
+    the session, because Q27 settled that they are checked by hand at the
+    gate. I could not try them here.
+  - **Not done:** the gate is not marked passed, and `BUILD_PLAN.md` is
+    unchanged. I could not reach the live site from the session, so the
+    run sheet's first step is to confirm it is deployed from current main.

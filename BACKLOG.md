@@ -253,6 +253,16 @@ correct response to a good idea arriving mid-milestone.
 
 ## Observed problems
 
+- **Thread framings now repeat the record text below them.** Since the
+  one-text merge (A343), a stop's framing and the edge explanation under it
+  often tell the same story. Counting words of five letters or more, 40 to
+  100 percent of a framing's words also appear in the edge's explanation
+  (Loud Guitars stop 3 is 100). Breaks stop 1 opens both with Herc
+  noticing the dancers. The M5 gate notes ask Matt to watch whether a cold
+  reader skips one of the two (A346). Fixing it means rewriting framings to
+  carry the thread's idea and leave the record's facts to the panel, which
+  should wait for what the gate shows.
+
 - **'Mothership Connection (Star Child)' carries two different years.**
   `e-parliamentfunkadelic-dre` dates it 1976, while
   `e-casablanca-parliamentfunkadelic` and the new
