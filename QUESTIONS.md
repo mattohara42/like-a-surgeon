@@ -4,6 +4,13 @@ Things Claude Code needs from Matt. Answer inline and mark resolved.
 
 ## Open
 
+- **Q44. Six Degrees in the Cards gate (A347).** The Cards gate asks
+  whether the kids find their way without being shown. Should the same
+  session also note whether anyone finds and plays Six Degrees from the
+  bar unprompted, or should the game wait for its own test? Recommended:
+  note it in the same session, as an observation that does not pass or
+  fail the gate. The Cards gate text now says so; reverse it if not.
+
 - **Q43. Lanes for soul, pop and country (A322).** The big-names
   batch put soul and disco in `funk` (Ray Charles, Aretha, Marvin Gaye,
   Stevie Wonder, the Bee Gees), ABBA in `other`, and Johnny Cash in

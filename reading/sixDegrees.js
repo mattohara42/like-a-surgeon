@@ -74,13 +74,18 @@ export function createSixDegrees(chipEl, { nodes, nodesById, edges, edgesById, s
     open(TARGET);
   }
 
-  function begin(startId = randomStart()) {
+  // Sets up a game from `startId` without drawing it.
+  function setup(startId = randomStart()) {
     const d = toTarget.get(startId);
     if (startId === targetId) refused = { id: startId, reason: 'target' };
     else if (d === undefined) refused = { id: startId, reason: 'none' };
     else if (d > maxHops) refused = { id: startId, reason: 'far', hops: d };
     else refused = null;
     game = refused ? null : { start: startId, steps: [], route: null };
+  }
+
+  function begin(startId) {
+    setup(startId);
     show();
   }
 
@@ -103,6 +108,8 @@ export function createSixDegrees(chipEl, { nodes, nodesById, edges, edgesById, s
   }
 
   function drawChip() {
+    // Cards has no chip: its bar button is the way back (A347).
+    if (!chipEl) return;
     if (!game || showing || won()) {
       chipEl.hidden = true;
       chipEl.replaceChildren();
@@ -158,6 +165,9 @@ export function createSixDegrees(chipEl, { nodes, nodesById, edges, edgesById, s
   }
 
   function render(ctx) {
+    // The game page opened with no game yet, as Cards' bar button and a
+    // reloaded #/six address do: start a random one.
+    if (!game && !refused) setup();
     if (refused) {
       const name = nameOf(refused.id);
       const why = refused.reason === 'target'

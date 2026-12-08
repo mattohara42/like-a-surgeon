@@ -71,11 +71,21 @@ large buttons, one for each end. The one you did not come from is drawn
 as the main action.
 
 **A bar fixed to the bottom of the screen,** within thumb reach:
-**Back**, **Random** and a **Teen / Adult** switch. Nothing is hidden
+**Back**, **Random** and **Six Degrees**. (The Teen / Adult switch went
+with the reading levels, A343.) Nothing is hidden
 behind hover or a long press. Touch targets are at least
 `CONFIG.cards.minTargetPx` (44 px). A small "Open the full map" link
 sits at the end of every card, except on a phone, where the map runs too
 slowly to offer (A313).
+
+**Six Degrees of Weird Al** (A347) is a card of its own at
+`#/six/game`, drawn by the map's own `reading/sixDegrees.js`. The bar's
+Six Degrees button opens it: back to a game in progress, or a random new
+one. Every artist card also offers a game from that artist, as the map's
+drawer does. A hop redraws the game card in place, so Back leaves the
+game rather than undoing a hop, and the game is still there when the
+reader comes back to it. "Show me a route" is the list alone, since
+there is no map to light.
 
 ## 4. How it is built
 
@@ -123,7 +133,8 @@ Each step is its own commit. The whole thing is one PR.
 
 The kids use it on their own phones without being shown how, and each of
 them gets at least five cards in and can say what one connection was
-about. A check on a real iPhone in Safari is part of the gate, since
+about. Whether any of them finds and plays Six Degrees unprompted is
+noted too (Q44). A check on a real iPhone in Safari is part of the gate, since
 headless Chromium cannot stand in for it.
 
 ## 7. Open questions

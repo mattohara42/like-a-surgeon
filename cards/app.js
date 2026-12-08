@@ -11,6 +11,12 @@
 // Each card has an address (Q40). Moving to a card pushes a history entry
 // carrying how many cards deep the reader is, so Back and the phone's own
 // back gesture do the same thing, and Back is off on the first card.
+//
+// Six Degrees of Weird Al (A347) is a card of its own at #/six/game, the
+// map's game code with no camera and no lit route. A hop redraws that card
+// in place, so Back leaves the game rather than undoing a hop. The bar's
+// Six Degrees button opens it, returning to a game in progress or starting
+// a random one, and artist cards offer a start from that artist.
 
 import { CONFIG } from '../config.js';
 import { loadRecord, SHARD_FOR_KIND } from '../render/loader.js';
@@ -19,6 +25,7 @@ import { buildNeighbours } from '../reading/neighbours.js';
 import { createSceneMembers } from '../reading/members.js';
 import { renderNodePanel } from '../reading/nodePanel.js';
 import { renderEdgePanel } from '../reading/edgePanel.js';
+import { createSixDegrees } from '../reading/sixDegrees.js';
 import { COPY } from '../reading/copy.js';
 import { h } from '../reading/dom.js';
 import { connectionCounts, poolWithAtLeast, openingPool, pickFrom } from './pick.js';
@@ -54,6 +61,19 @@ export function startCards(data) {
   let depth = 0;
   let drawToken = 0;
 
+  // No chip, camera or lit route on a phone: the bar button is the way
+  // back, and "Show me a route" is the list alone.
+  const sixDegrees = createSixDegrees(null, {
+    nodes: data.nodes,
+    nodesById,
+    edges: data.edges,
+    edgesById,
+    sceneMembers,
+    open: (target) => (current?.kind === 'six' ? show(target) : go(target)),
+    focusRecord: () => {},
+    setPath: () => {},
+  });
+
   const ctx = () => ({
     nodesById,
     neighbours,
@@ -64,10 +84,17 @@ export function startCards(data) {
     demoForNode: () => null,
     demos: {},
     threadStops: null,
+    sixDegreesStart: (node) =>
+      sixDegrees.canStartFrom(node)
+        ? h('button', { type: 'button', class: 'follow-producer', onClick: () => sixDegrees.begin(node.id) }, COPY.sixDegrees.startHere)
+        : null,
   });
 
-  const exists = (target) =>
-    target && (target.kind === 'edge' ? edgesById.has(target.id) : nodesById.has(target.id));
+  const exists = (target) => {
+    if (!target) return false;
+    if (target.kind === 'six') return sixDegrees.available();
+    return target.kind === 'edge' ? edgesById.has(target.id) : nodesById.has(target.id);
+  };
 
   function go(target) {
     if (!exists(target)) return;
@@ -108,6 +135,9 @@ export function startCards(data) {
   }
 
   function render(target) {
+    if (target.kind === 'six') {
+      return Promise.resolve({ card: sixDegrees.render(ctx()), title: COPY.sixDegrees.kicker });
+    }
     if (target.kind === 'node') {
       const node = nodesById.get(target.id);
       return loadRecord(SHARD_FOR_KIND[node.kind], node.id).then((raw) => {
@@ -178,10 +208,17 @@ export function startCards(data) {
   function drawBar() {
     const button = (label, onClick, attrs = {}) =>
       h('button', { type: 'button', class: 'cards-button', onClick, ...attrs }, label);
-    barEl.replaceChildren(
+    const buttons = [
       button(`← ${COPY.cards.back}`, () => history.back(), { disabled: depth === 0 }),
       button(COPY.cards.random, random, { class: 'cards-button cards-random' }),
-    );
+      sixDegrees.available()
+        ? button(COPY.sixDegrees.chip, () => go({ kind: 'six', id: 'game' }), {
+          class: 'cards-button cards-six',
+          disabled: current?.kind === 'six',
+        })
+        : null,
+    ];
+    barEl.replaceChildren(...buttons.filter(Boolean));
   }
 
   // Back, the phone's back gesture, and an address typed or pasted in.
