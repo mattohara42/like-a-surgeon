@@ -4782,3 +4782,40 @@ small and worth having in front of Matt alongside everything else here.
     hover or sweep, and a click still lights the node's edges.
   - Hover now carries no information a click does not, which also suits
     the touch wall-panel build, where there is no hover.
+
+- **A347. Six Degrees of Weird Al is playable in Cards.** Phones always
+  get Cards (A313) and the game lived only in the map's drawer (A340), so
+  a phone could not reach it (BACKLOG entry in draft PR #153). Matt
+  started this work from the project's setup card on 2026-12-08. The
+  three open questions from that entry, answered by me unless noted:
+  - **Where a game starts.** A Six Degrees button in the bottom bar,
+    beside Back and Random, plus the map's "Six Degrees of Weird Al from
+    here" button on every artist card. The bar button returns to a game
+    in progress or starts a random one, so Cards needs no chip. Put to
+    Matt as a choice on 2026-12-08 with this as the recommendation and
+    built while waiting; reverse it if he picks otherwise.
+  - **"Show me a route" with no map** lists one shortest route and lights
+    nothing. Each step in the list opens its connection or record card.
+  - **The gate.** Logged as Q44, with a line in the Cards gate text.
+  Build notes:
+  - The game is a card at `#/six/game`, drawn by `reading/sixDegrees.js`
+    unchanged in its rules. A hop redraws the card in place, as in the
+    drawer, so Back leaves the game rather than undoing a hop. The game
+    stays in memory, so Back to the game card resumes it. A reload or a
+    shared `#/six/game` link starts a random game, since no game state is
+    kept in the address.
+  - `reading/sixDegrees.js` changed in two small ways: the chip element
+    is optional (Cards passes none), and the game page starts a random
+    game when opened with none in progress. The map always begins a
+    game before opening the page, so it behaves as before.
+  - The Six Degrees button is off while its own card is showing, as Back
+    is off on the first card, so tapping it twice cannot stack history.
+  - `npm run cards:check` now plays a game end to end at phone size: the
+    bar button, a hop, "Show me a route", following it to the win, Back
+    out, an artist card's start, and a `#/six/game` reload. It passed
+    against the dev server and `dist/` from file:// on 2026-12-08.
+  - Not checked on a real phone. Headless Chromium at 320 and 390 px
+    shows no sideways scroll and a bar that fits three buttons.
+  - The "Teen / Adult switch" sentence in `docs/cards-architecture.md`
+    was in the paragraph this change rewrites and was stale since A343,
+    so it now says what the bar holds.

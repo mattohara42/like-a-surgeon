@@ -253,6 +253,14 @@ correct response to a good idea arriving mid-milestone.
 
 ## Observed problems
 
+- **Names break mid-word on a 320 px phone.** On an artist card at 320 px
+  (the iPhone SE width), a connection row's name column is squeezed by
+  the "Direct influence · 1977" meta and its line, so "Depeche Mode"
+  wraps as "Dep / ech / e / Mod / e". At 390 px it reads fine. Seen
+  2026-12-08 in headless Chromium, before and after A347, so it is not
+  from that change. `cards/app.js`'s header comment also still mentions
+  "the reading level" in the bar, which A343 removed.
+
 - **'Mothership Connection (Star Child)' carries two different years.**
   `e-parliamentfunkadelic-dre` dates it 1976, while
   `e-casablanca-parliamentfunkadelic` and the new
